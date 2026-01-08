@@ -15,33 +15,6 @@ var swiper = new Swiper(".mySwiper", {
   },
 });
 
-const track = document.getElementById("track");
-let cards = Array.from(document.querySelectorAll(".card"));
-
-const cardWidth = 280; // card + gap
-
-cards.forEach(card => {
-  const clone = card.cloneNode(true);
-  track.appendChild(clone);
-});
-cards = Array.from(document.querySelectorAll(".card"));
-
-let index = 0;
-
-setInterval(() => {
-  index++;
-  track.style.transform = `translateX(-${index * cardWidth}px)`;
-
-  if (index >= cards.length / 2) {
-    index = 0;
-    track.style.transition = "none";
-    track.style.transform = `translateX(0)`;
-    requestAnimationFrame(() => {
-      track.style.transition = "transform 0.8s linear";
-    });
-  }
-
-}, 3000);
 
 
 const current = document.getElementById("currentLang");
@@ -109,63 +82,53 @@ document.getElementById("signupOverlay").addEventListener("click", (e) => {
   }
 });
 
-function signup() {
-  const email = document.getElementById("email").value.trim();
-  const pass = document.getElementById("password").value.trim();
-  const msg = document.getElementById("msg");
 
-  if (!email && !pass) {
-    msg.innerText = "Siz hech narsa kiritmadingiz";
-    msg.style.color = "red";
-  }
-  else if (email.endsWith("@gmail.com") && pass.length >= 8) {
-    msg.innerText = "✅ Siz ro‘yxatdan o‘tdingiz";
-    msg.style.color = "green";
-  }
-  else {
-    msg.innerText = "❌ Qaytadan urinib ko‘ring";
-    msg.style.color = "red";
-  }
+
+
+
+
+function resetForm() {
+  document.getElementById("email").value = "";
+  document.getElementById("password").value = "";
+  document.getElementById("msg").innerText = "";
 }
 
 function signup() {
-  const email = document.getElementById("email").value.trim();
-  const pass = document.getElementById("password").value.trim();
+  const emailInput = document.getElementById("email");
+  const passInput = document.getElementById("password");
   const msg = document.getElementById("msg");
-  const overlay = document.getElementById("signupOverlay");
+
+  const email = emailInput.value.trim();
+  const pass = passInput.value.trim();
 
   if (!email && !pass) {
-    msg.innerText = "Siz hech narsa kiritmadingiz";
-    msg.style.color = "red";
-    autoClose();
+    showError("Siz hech narsa kiritmadingiz");
     return;
   }
 
   if (email.endsWith("@gmail.com") && pass.length >= 8) {
     msg.innerText = "✅ Siz ro‘yxatdan o‘tdingiz";
     msg.style.color = "green";
-    autoClose();
-  }
-  else {
-    msg.innerText = "❌ Qaytadan urinib ko‘ring";
-    msg.style.color = "red";
-    autoClose();
+
+    setTimeout(() => {
+      resetForm();
+      autoClose();
+    }, 3000);
+  } else {
+    showError("❌ Qaytadan urinib ko‘ring");
   }
 }
 
-function autoClose() {
-  const overlay = document.getElementById("signupOverlay");
+
+function showError(text) {
+  const msg = document.getElementById("msg");
+
+  msg.innerText = text;
+  msg.style.color = "red";
 
   setTimeout(() => {
-    overlay.classList.add("hide");
-
-    setTimeout(() => {
-      overlay.classList.add("hidden");
-      overlay.classList.remove("hide");
-      resetForm();
-    }, 300);
-
-  }, 3000);
+    resetForm();
+  }, 1000);
 }
 
 function resetForm() {
@@ -174,91 +137,19 @@ function resetForm() {
   document.getElementById("msg").innerText = "";
 }
 
+function autoClose() {
+  const overlay = document.getElementById("signupOverlay");
 
+  // animatsiya boshlanadi
+  overlay.classList.add("closing");
 
+  // animatsiya tugagach yashiriladi
+  setTimeout(() => {
+    overlay.classList.add("hidden");
+    overlay.classList.remove("closing");
+  }, 3000);
+}
 
-// const cartIcon = document.querySelector('.cart-conta .bought'); // tepada savatcha soni
-// const cartDropdown = document.getElementById('cartDropdown');
-// const cartItemsList = document.getElementById('cartItems');
-// const emptyCartText = document.getElementById('emptyCart');
-
-// let cartCount = 0;
-// let cartProducts = [];
-
-// const cartButtons = document.querySelectorAll('.cart-btn, .cart');
-
-// cartButtons.forEach(btn => {
-//   btn.addEventListener('click', () => {
-//     cartCount++;
-//     cartIcon.textContent = cartCount;
-
-//     const productCard = btn.closest('.product-card, .cards');
-//     const productName = productCard.querySelector('h4').textContent;
-//     cartProducts.push(productName);
-
-//     updateCartList();
-//   });
-// });
-
-// function updateCartList() {
-//   cartItemsList.innerHTML = '';
-//   if (cartProducts.length === 0) {
-//     emptyCartText.style.display = 'block';
-//   } else {
-//     emptyCartText.style.display = 'none';
-//     cartProducts.forEach(product => {
-//       const li = document.createElement('li');
-//       li.textContent = product;
-//       li.style.padding = '5px 0';
-//       li.style.borderBottom = '1px solid #eee';
-//       cartItemsList.appendChild(li);
-//     });
-//   }
-// }
-
-// document.querySelector('.cart-conta').addEventListener('click', () => {
-//   cartDropdown.classList.toggle('hidden');
-// });
-
-
-// const cartIcon = document.querySelector(".cart-icon");
-// const cartDropdown = document.querySelector(".cart-dropdown");
-// const addButtons = document.querySelectorAll(".add-cart");
-// const cartItemsList = document.querySelector(".cart-items");
-// const cartCount = document.querySelector(".cart-count");
-
-// let cart = [];
-
-// cartIcon.addEventListener("click", () => {
-//   cartDropdown.classList.toggle("hidden");
-// });
-
-// addButtons.forEach(button => {
-//   button.addEventListener("click", () => {
-//     const productCard = button.parentElement;
-//     const name = productCard.querySelector("h4").textContent;
-//     const price = productCard.querySelector("p").textContent;
-
-//     cart.push({name, price});
-//     updateCartUI();
-//   });
-// });
-
-// function removeItem(index) {
-//   cart.splice(index, 1);
-//   updateCartUI();
-// }
-
-// // Update cart UI
-// function updateCartUI() {
-//   cartItemsList.innerHTML = "";
-//   cart.forEach((item, index) => {
-//     const li = document.createElement("li");
-//     li.innerHTML = `${item.name} - ${item.price} <span onclick="removeItem(${index})">X</span>`;
-//     cartItemsList.appendChild(li);
-//   });
-//   cartCount.textContent = cart.length;
-// }
 
 
 
@@ -271,13 +162,11 @@ const cartContainer = document.querySelector("#cartItems");
 
 let cartCount = 0;
 
-// Cart dropdown toggle
 cartConta.addEventListener("click", (e) => {
     e.stopPropagation();
     cartContainer.classList.toggle("show");
 });
 
-// Tugma bosilganda
 cartButtons.forEach(button => {
     button.addEventListener("click", (e) => {
         e.stopPropagation();
@@ -303,11 +192,22 @@ cartButtons.forEach(button => {
         `;
 
         // X tugmasi bilan o'chirish
-        li.querySelector(".remove-btn").addEventListener("click", () => {
-            li.remove();
-            cartCount--;
-            cartCounter.textContent = cartCount;
-        });
+  li.querySelector(".remove-btn").addEventListener("click", (e) => {
+    e.stopPropagation(); // cart yopilib ketmasin
+
+    li.remove();
+    cartCount--;
+
+    if (cartCount < 0) cartCount = 0;
+    cartCounter.textContent = cartCount;
+
+    // ✅ agar oxirgi item o‘chgan bo‘lsa → cart yopiladi
+    if (cartCount === 0) {
+        cartContainer.classList.remove("show");
+    }
+});
+
+
 
         cartDropdown.appendChild(li);
 
@@ -338,9 +238,9 @@ cartButtons.forEach(button => {
 });
 
 // Body click - dropdown yopish
-document.body.addEventListener("click", () => {
-    cartContainer.classList.remove("show");
-});
+// document.body.addEventListener("click", () => {
+//     cartContainer.classList.remove("show");
+// });
 
 const cartBtn = document.getElementById('cartBtn');
 const cartItems = document.getElementById('cartItems');
@@ -350,11 +250,11 @@ const cartCounts = document.getElementById('cart-count');
 let cart = [];
 
 // Masalan mahsulotlar
-const products = [
-  {id:1, name:"Apple", price:"$1", img:"https://via.placeholder.com/50"},
-  {id:2, name:"Banana", price:"$2", img:"https://via.placeholder.com/50"},
-  {id:3, name:"Orange", price:"$3", img:"https://via.placeholder.com/50"}
-];
+// const products = [
+//   {id:1, name:"Apple", price:"$1", img:"https://via.placeholder.com/50"},
+//   {id:2, name:"Banana", price:"$2", img:"https://via.placeholder.com/50"},
+//   {id:3, name:"Orange", price:"$3", img:"https://via.placeholder.com/50"}
+// ];
 
 // Mahsulotni cartga qo'shish
 function addToCart(product) {
@@ -411,7 +311,6 @@ function updateCartUI() {
     cartCount.textContent = cart.length;
     orderBtn.disabled = cart.length === 0;
 }
-
 
 
 
